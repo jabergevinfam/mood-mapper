@@ -1,55 +1,61 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mood Mapper - Thought Record Tracker</title>
-    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
-    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&display=swap" rel="stylesheet">
-    <style>
-        .slider-custom::-webkit-slider-thumb {
-            appearance: none;
-            width: 20px;
-            height: 20px;
-            border-radius: 50%;
-            background: #4f46e5;
-            cursor: pointer;
-            margin-top: -9px;
-        }
-        
-        .slider-custom::-moz-range-thumb {
-            width: 20px;
-            height: 20px;
-            border-radius: 50%;
-            background: #4f46e5;
-            cursor: pointer;
-            border: none;
-        }
-        
-        @media print {
-            body * {
-                visibility: hidden;
-            }
-            .print-section, .print-section * {
-                visibility: visible;
-            }
-            .no-print {
-                display: none !important;
-            }
-            .bg-gradient-to-br {
-                background: white !important;
-            }
-        }
-    </style>
-</head>
-<body>
-    <div id="root"></div>
 
-    <script type="text/babel">
-        const { useState, useEffect } = React;
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mood Mapper - Thought Record Tracker</title>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&display=swap" rel="stylesheet">
+  <style>
+    .slider-custom::-webkit-slider-thumb {
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #4f46e5;
+      cursor: pointer;
+      margin-top: -9px;
+    }
+
+    .slider-custom::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #4f46e5;
+      cursor: pointer;
+      border: none;
+    }
+
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+
+      .print-section,
+      .print-section * {
+        visibility: visible;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .bg-gradient-to-br {
+        background: white !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect } = React;
         const { Trash2, FileDown, Printer } = {
             Trash2: (props) => (
                 <svg xmlns="http://www.w3.org/2000/svg" width={props.size || 24} height={props.size || 24} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -256,12 +262,8 @@
                             <div className="text-center mb-6">
                                 <h1 className="text-5xl font-bold text-gray-800 mb-2" style={{fontFamily: "'Permanent Marker', cursive"}}>Mood Mapper</h1>
                                 <p className="text-gray-600 mb-4">Track your thoughts, emotions, and behaviors to identify patterns</p>
-                                <div className="flex justify-center gap-4 text-4xl mb-2">
-                                    <span title="Sad">😢</span>
-                                    <span title="Disappointed">😞</span>
-                                    <span title="Happy">😊</span>
-                                    <span title="Angry">😠</span>
-                                    <span title="Worried">😰</span>
+                                <div className="flex justify-center mb-2">
+                                    <img src="assets/emotions-strip.png" alt="Emotions: Sad, Disappointed, Happy, Angry, Worried" className="max-w-full h-auto rounded-lg" style={{maxHeight: '120px'}} />
                                 </div>
                             </div>
                             
@@ -537,4 +539,5 @@
         root.render(<ThoughtRecordApp />);
     </script>
 </body>
+
 </html>
