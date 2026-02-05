@@ -110,7 +110,14 @@
                 secondaryEmotion: '',
                 tertiaryEmotion: '',
                 emotionIntensity: 5,
-                behavior: ''
+                behavior: '',
+                reframe: null
+            });
+            const [reframeModal, setReframeModal] = useState({ open: false, entry: null });
+            const [currentReframe, setCurrentReframe] = useState({
+                alternativeThought: '',
+                alternativeEvidence: '',
+                newIntensity: 5
             });
             const [isLoading, setIsLoading] = useState(true);
 
@@ -224,12 +231,49 @@
                     secondaryEmotion: '',
                     tertiaryEmotion: '',
                     emotionIntensity: 5,
-                    behavior: ''
+                    behavior: '',
+                    reframe: null
                 });
             };
 
             const deleteEntry = (id) => {
                 setEntries(prev => prev.filter(entry => entry.id !== id));
+            };
+
+            const openReframeModal = (entry) => {
+                setReframeModal({ open: true, entry });
+                if (entry.reframe) {
+                    setCurrentReframe(entry.reframe);
+                } else {
+                    setCurrentReframe({
+                        alternativeThought: '',
+                        alternativeEvidence: '',
+                        newIntensity: 5
+                    });
+                }
+            };
+
+            const closeReframeModal = () => {
+                setReframeModal({ open: false, entry: null });
+                setCurrentReframe({
+                    alternativeThought: '',
+                    alternativeEvidence: '',
+                    newIntensity: 5
+                });
+            };
+
+            const saveReframe = () => {
+                if (!currentReframe.alternativeThought) {
+                    alert('Please enter an alternative thought');
+                    return;
+                }
+
+                setEntries(prev => prev.map(entry => 
+                    entry.id === reframeModal.entry.id 
+                        ? { ...entry, reframe: currentReframe }
+                        : entry
+                ));
+                closeReframeModal();
             };
 
             const exportToPDF = () => {
@@ -494,30 +538,60 @@
                                         </thead>
                                         <tbody>
                                             {entries.map((entry) => (
-                                                <tr key={entry.id} className="hover:bg-gray-50">
-                                                    <td className="border border-gray-300 px-3 py-2 text-sm">
-                                                        {new Date(entry.datetime).toLocaleString()}
-                                                    </td>
-                                                    <td className="border border-gray-300 px-3 py-2 text-sm">{entry.event}</td>
-                                                    <td className="border border-gray-300 px-3 py-2 text-sm">{entry.thought}</td>
-                                                    <td className="border border-gray-300 px-3 py-2 text-sm">{entry.evidence}</td>
-                                                    <td className="border border-gray-300 px-3 py-2 text-sm">
-                                                        {entry.tertiaryEmotion || entry.secondaryEmotion || entry.primaryEmotion || '-'}
-                                                    </td>
-                                                    <td className="border border-gray-300 px-3 py-2 text-sm text-center font-semibold">
-                                                        {entry.emotionIntensity}/10
-                                                    </td>
-                                                    <td className="border border-gray-300 px-3 py-2 text-sm">{entry.behavior}</td>
-                                                    <td className="border border-gray-300 px-3 py-2 text-center no-print">
-                                                        <button
-                                                            onClick={() => deleteEntry(entry.id)}
-                                                            className="text-red-600 hover:text-red-800 transition-colors"
-                                                            title="Delete entry"
-                                                        >
-                                                            <Trash2 size={18} />
-                                                        </button>
-                                                    </td>
-                                                </tr>
+                                                <React.Fragment key={entry.id}>
+                                                    <tr className="hover:bg-gray-50">
+                                                        <td className="border border-gray-300 px-3 py-2 text-sm">
+                                                            {new Date(entry.datetime).toLocaleString()}
+                                                        </td>
+                                                        <td className="border border-gray-300 px-3 py-2 text-sm">{entry.event}</td>
+                                                        <td className="border border-gray-300 px-3 py-2 text-sm">{entry.thought}</td>
+                                                        <td className="border border-gray-300 px-3 py-2 text-sm">{entry.evidence}</td>
+                                                        <td className="border border-gray-300 px-3 py-2 text-sm">
+                                                            {entry.tertiaryEmotion || entry.secondaryEmotion || entry.primaryEmotion || '-'}
+                                                        </td>
+                                                        <td className="border border-gray-300 px-3 py-2 text-sm text-center font-semibold">
+                                                            {entry.emotionIntensity}/10
+                                                        </td>
+                                                        <td className="border border-gray-300 px-3 py-2 text-sm">{entry.behavior}</td>
+                                                        <td className="border border-gray-300 px-3 py-2 text-center no-print">
+                                                            <div className="flex flex-col gap-2 items-center">
+                                                                <button
+                                                                    onClick={() => openReframeModal(entry)}
+                                                                    className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded text-sm font-semibold transition-colors w-full"
+                                                                >
+                                                                    {entry.reframe ? '✓ View Reframe' : '+ Add Reframe'}
+                                                                </button>
+                                                                <button
+                                                                    onClick={() => deleteEntry(entry.id)}
+                                                                    className="text-red-600 hover:text-red-800 transition-colors"
+                                                                    title="Delete entry"
+                                                                >
+                                                                    <Trash2 size={18} />
+                                                                </button>
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                    {entry.reframe && (
+                                                        <tr className="bg-indigo-50 border-l-4 border-indigo-400">
+                                                            <td className="border border-gray-300 px-3 py-2 text-sm font-semibold text-indigo-800" colSpan="2">
+                                                                🔄 Reframed Thought
+                                                            </td>
+                                                            <td className="border border-gray-300 px-3 py-2 text-sm italic" colSpan="2">
+                                                                {entry.reframe.alternativeThought}
+                                                            </td>
+                                                            <td className="border border-gray-300 px-3 py-2 text-sm" colSpan="1">
+                                                                Evidence: {entry.reframe.alternativeEvidence || 'None provided'}
+                                                            </td>
+                                                            <td className="border border-gray-300 px-3 py-2 text-sm text-center">
+                                                                <div className="font-semibold text-indigo-600">{entry.reframe.newIntensity}/10</div>
+                                                                <div className="text-xs text-gray-500">
+                                                                    ({entry.emotionIntensity > entry.reframe.newIntensity ? '↓' : entry.emotionIntensity < entry.reframe.newIntensity ? '↑' : '→'} {Math.abs(entry.emotionIntensity - entry.reframe.newIntensity)})
+                                                                </div>
+                                                            </td>
+                                                            <td className="border border-gray-300 px-3 py-2 text-sm" colSpan="2"></td>
+                                                        </tr>
+                                                    )}
+                                                </React.Fragment>
                                             ))}
                                         </tbody>
                                     </table>
@@ -528,6 +602,100 @@
                         {entries.length === 0 && (
                             <div className="bg-white rounded-lg shadow-lg p-12 text-center text-gray-500">
                                 <p className="text-lg">No entries yet. Add your first thought record above.</p>
+                            </div>
+                        )}
+
+                        {reframeModal.open && (
+                            <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+                                <div className="bg-white rounded-lg shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6">
+                                    <h2 className="text-2xl font-bold text-gray-800 mb-4" style={{fontFamily: "'Permanent Marker', cursive"}}>Reframe Thought</h2>
+                                    
+                                    <div className="bg-gray-50 p-4 rounded-lg mb-6">
+                                        <h3 className="font-semibold text-gray-700 mb-2">Original Entry:</h3>
+                                        <div className="space-y-2 text-sm">
+                                            <p><span className="font-semibold">Event:</span> {reframeModal.entry?.event}</p>
+                                            <p><span className="font-semibold">Thought:</span> {reframeModal.entry?.thought}</p>
+                                            <p><span className="font-semibold">Emotion:</span> {reframeModal.entry?.tertiaryEmotion || reframeModal.entry?.secondaryEmotion || reframeModal.entry?.primaryEmotion}</p>
+                                            <p><span className="font-semibold">Intensity:</span> {reframeModal.entry?.emotionIntensity}/10</p>
+                                        </div>
+                                    </div>
+
+                                    <div className="space-y-4">
+                                        <div>
+                                            <label className="block text-sm font-semibold text-gray-700 mb-2">
+                                                Alternative Thought *
+                                            </label>
+                                            <textarea
+                                                value={currentReframe.alternativeThought}
+                                                onChange={(e) => setCurrentReframe(prev => ({ ...prev, alternativeThought: e.target.value }))}
+                                                placeholder="What's a more balanced or helpful way to think about this?"
+                                                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                                                rows="3"
+                                            />
+                                        </div>
+
+                                        <div>
+                                            <label className="block text-sm font-semibold text-gray-700 mb-2">
+                                                Evidence for Alternative Thought
+                                            </label>
+                                            <textarea
+                                                value={currentReframe.alternativeEvidence}
+                                                onChange={(e) => setCurrentReframe(prev => ({ ...prev, alternativeEvidence: e.target.value }))}
+                                                placeholder="What supports this alternative thought?"
+                                                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                                                rows="3"
+                                            />
+                                        </div>
+
+                                        <div>
+                                            <label className="block text-sm font-semibold text-gray-700 mb-2">
+                                                New Emotion Intensity: {currentReframe.newIntensity}/10
+                                            </label>
+                                            <div className="relative pt-1 pb-6">
+                                                <input
+                                                    type="range"
+                                                    min="1"
+                                                    max="10"
+                                                    step="1"
+                                                    value={currentReframe.newIntensity}
+                                                    onChange={(e) => setCurrentReframe(prev => ({ ...prev, newIntensity: parseInt(e.target.value) }))}
+                                                    className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer slider-custom"
+                                                />
+                                                <div className="flex justify-between text-xs text-gray-400 px-1 mt-2">
+                                                    <span>1</span>
+                                                    <span>2</span>
+                                                    <span>3</span>
+                                                    <span>4</span>
+                                                    <span>5</span>
+                                                    <span>6</span>
+                                                    <span>7</span>
+                                                    <span>8</span>
+                                                    <span>9</span>
+                                                    <span>10</span>
+                                                </div>
+                                            </div>
+                                            <div className="flex justify-between text-xs text-gray-500">
+                                                <span>Low</span>
+                                                <span>High</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div className="flex gap-3 mt-6">
+                                        <button
+                                            onClick={saveReframe}
+                                            className="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-6 py-3 rounded-lg transition-colors duration-200 shadow-md"
+                                        >
+                                            Save Reframe
+                                        </button>
+                                        <button
+                                            onClick={closeReframeModal}
+                                            className="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold px-6 py-3 rounded-lg transition-colors duration-200"
+                                        >
+                                            Cancel
+                                        </button>
+                                    </div>
+                                </div>
                             </div>
                         )}
                     </div>
